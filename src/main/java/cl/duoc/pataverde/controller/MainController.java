@@ -1,6 +1,7 @@
 package cl.duoc.pataverde.controller;
 
 import cl.duoc.pataverde.dao.MascotaDAO;
+import cl.duoc.pataverde.dao.MascotaDAOImpl;
 import cl.duoc.pataverde.dao.PersistenciaException;
 import cl.duoc.pataverde.model.Gato;
 import cl.duoc.pataverde.model.Mascota;
@@ -19,18 +20,10 @@ import javafx.scene.control.TextField;
 
 import java.util.Locale;
 
-/**
- * Controlador de la ventana principal: formulario, tabla y área de mensajes.
- * Accede a los datos únicamente a través de la interfaz MascotaDAO.
- */
+
 public class MainController {
 
-    // =====================================================================
-    // EP3: asigna aquí tu implementación de MascotaDAO
-    //      (por ejemplo: = new MiImplementacionDAO();).
-    //      No es necesario modificar ninguna otra parte de esta clase.
-    // =====================================================================
-    private final MascotaDAO dao = null;
+    private final MascotaDAO dao = new MascotaDAOImpl();
 
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
@@ -76,7 +69,6 @@ public class MainController {
         cargarTabla();
     }
 
-    // ---------------------------------------------------------------- acciones
 
     @FXML
     private void onRegistrar() {
@@ -164,9 +156,7 @@ public class MainController {
         }
     }
 
-    // ---------------------------------------------------------------- apoyo
 
-    /** Vuelve a leer todas las mascotas desde el almacenamiento y las muestra en la tabla. */
     private void cargarTabla() {
         if (!hayDao()) {
             tabla.getItems().clear();

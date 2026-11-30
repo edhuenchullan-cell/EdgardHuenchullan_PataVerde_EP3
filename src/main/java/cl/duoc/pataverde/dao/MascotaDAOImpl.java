@@ -92,12 +92,50 @@ public class MascotaDAOImpl implements MascotaDAO {
 
     @Override
     public void actualizar(Mascota mascota) throws PersistenciaException {
-        throw new PersistenciaException("Actualizar: aún no implementado.");
+        String sql = "UPDATE mascota SET nombre = ?, edad = ?, peso = ?, raza = ?, vacunado = ?, "
+                + "disponible_adopcion = ?, vive_exterior = ? WHERE id = ?";
+
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, mascota.getNombre());
+            ps.setInt(2, mascota.getEdad());
+            ps.setDouble(3, mascota.getPeso());
+
+            if (mascota instanceof Perro) {
+                Perro perro = (Perro) mascota;
+                ps.setString(4, perro.getRaza());
+                ps.setInt(5, aNumero(perro.isVacunado()));
+                ps.setInt(6, aNumero(perro.isDisponibleAdopcion()));
+                ps.setNull(7, Types.NUMERIC);
+            } else {
+                Gato gato = (Gato) mascota;
+                ps.setNull(4, Types.VARCHAR);
+                ps.setNull(5, Types.NUMERIC);
+                ps.setNull(6, Types.NUMERIC);
+                ps.setInt(7, aNumero(gato.isViveExterior()));
+            }
+
+            ps.setInt(8, mascota.getId());
+
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo actualizar la mascota.", e);
+        }
     }
 
     @Override
     public void eliminar(int id) throws PersistenciaException {
-        throw new PersistenciaException("Eliminar: aún no implementado.");
+        String sql = "DELETE FROM mascota WHERE id = ?";
+
+        try (Connection con = ConexionBD.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("No se pudo eliminar la mascota.", e);
+        }
     }
 
     private int aNumero(boolean valor) {
